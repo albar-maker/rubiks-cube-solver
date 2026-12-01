@@ -11,27 +11,31 @@ Herbert Kociemba's two-phase algorithm, implemented from scratch in this reposit
 code is copied from any existing implementation):
 
 - **Phase 1** drives the cube into the subgroup `<U, D, R2, F2, L2, B2>` with an IDA* search
-  guided by exact pruning tables (corner twist, edge flip, UD-slice).
+  guided by exact pruning tables (corner twist, edge flip, UD-slice, plus the joint
+  twist-flip distance).
 - **Phase 2** finishes inside that subgroup, guided by corner/edge permutation tables.
 - The search keeps improving on its first solution until a fixed **node budget** is spent, so
   the answers depend only on the cubes, never on the clock: two runs write identical bytes.
 
-On top of the search, a **portfolio** runs each cube from three whole-cube orientations (three
-choices of the phase-1 axis) times the cube and its inverse, with a reversed move order, and
-keeps the shortest solution. A cube that reaches 17 moves or fewer stops early, which keeps the
-whole set well inside the 60-second wall on one CPU.
+On top of the search, a **portfolio** runs each cube from all 24 whole-cube orientations, each
+both forwards and as its inverse, with a reversed move order, and keeps the shortest solution.
+The first six views (three axes) run for every cube; a cube still above 17 moves earns more
+orientations, paid for out of a fixed node pool (550M nodes) shared fairly across the set, so
+hard cubes get the extra search and easy cubes' unspent share rolls over to them.
 
 ## Results (kit practice set, scored with the kit's scorer)
 
 | | score | avg moves |
 | --- | --- | --- |
 | house baseline two-phase 1.0.0 | 564,967 | 21.7 |
-| this solver | **740,829** | **18.1** |
+| this solver (submitted 1 Dec 2026) | 740,829 | 18.1 |
+| this solver (improved, unsubmitted) | **750,595** | **17.9** |
 
-On a second, freshly drawn set of 10 random scrambles (same generator, different seed) it
-scores ~733,000 against the baseline's 583,336, so the margin is not tuned to the practice set.
-The slowest grade-local execution is ~20 s of the 60 s wall, leaving room for a harder draw and
-a slower sandbox.
+On two freshly drawn sets of 10 random scrambles (same generator, different seeds) the improved
+solver scores 767,793 and 753,665, against the submitted version's 740,116 and 747,971 on the
+same sets — so the gain (+9,766 / +27,677 / +5,694) is not tuned to the practice set. The
+slowest execution is ~34 s of the 60 s wall, leaving room for a harder draw and a slower
+sandbox.
 
 ## Run it
 
